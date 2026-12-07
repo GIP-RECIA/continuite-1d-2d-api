@@ -15,6 +15,7 @@
  */
 package fr.recia.ent_continuite_1d_2d_api.client.impl;
 
+import fr.recia.ent_continuite_1d_2d_api.client.PrimotExport;
 import fr.recia.ent_continuite_1d_2d_api.client.PrimotTransferClient;
 import fr.recia.ent_continuite_1d_2d_api.exception.ExportIntrouvableException;
 import fr.recia.ent_continuite_1d_2d_api.exception.PrimotAuthentificationException;
@@ -23,12 +24,14 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.client.ClientHttpResponse;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StreamUtils;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
-import java.io.OutputStream;
+import java.io.IOException;
+import java.io.InputStream;
 
 @Slf4j
 @Service
@@ -41,29 +44,58 @@ public class PrimotTransferClientImpl implements PrimotTransferClient {
     private final RestClient primotRestClient;
 
     @Override
-    public void transferTo(String ine, OutputStream destination) {
+    public PrimotExport open(String ine) {
+        ClientHttpResponse response;
         try {
-            primotRestClient.get()
+            // close=false : on garde la connexion ouverte, le corps sera lu plus tard, en flux,
+            // une fois que le controller a decide du code HTTP de sa propre reponse
+            response = primotRestClient.get()
                     .uri(TRANSFER_PATH, ine)
-                    .exchange((request, response) -> {
-                        if (response.getStatusCode().is3xxRedirection()) {
-                            throw new PrimotAuthentificationException(
-                                    "PrimOT a renvoye " + response.getStatusCode()
-                                            + " - identifiants d'appel a PrimOT invalides");
-                        }
-                        if (response.getStatusCode().value() == HttpStatus.NOT_FOUND.value()) {
-                            throw new ExportIntrouvableException(ine);
-                        }
-                        if (response.getStatusCode().isError()) {
-                            throw new PrimotIndisponibleException(
-                                    "Reponse inattendue de PrimOT (" + response.getStatusCode()
-                                            + ") pour l'INE " + ine, null);
-                        }
-                        StreamUtils.copy(response.getBody(), destination);
-                        return null;
-                    });
+                    .exchange((request, resp) -> resp, false);
         } catch (ResourceAccessException e) {
             throw new PrimotIndisponibleException("Impossible de joindre PrimOT pour l'INE " + ine, e);
+        }
+
+        HttpStatusCode status;
+        try {
+            status = response.getStatusCode();
+        } catch (IOException e) {
+            response.close();
+            throw new PrimotIndisponibleException("Impossible de lire le statut de la reponse PrimOT pour l'INE " + ine, e);
+        }
+
+        if (status.is3xxRedirection()) {
+            response.close();
+            throw new PrimotAuthentificationException(
+                    "PrimOT a renvoye " + status + " - identifiants d'appel a PrimOT invalides");
+        }
+        if (status.value() == HttpStatus.NOT_FOUND.value()) {
+            response.close();
+            throw new ExportIntrouvableException(ine);
+        }
+        if (status.isError()) {
+            response.close();
+            throw new PrimotIndisponibleException(
+                    "Reponse inattendue de PrimOT (" + status + ") pour l'INE " + ine, null);
+        }
+
+        return new ClientHttpResponseExport(response);
+    }
+
+    private record ClientHttpResponseExport(ClientHttpResponse response) implements PrimotExport {
+
+        @Override
+        public InputStream getContent() {
+            try {
+                return response.getBody();
+            } catch (IOException e) {
+                throw new PrimotIndisponibleException("Impossible de lire le corps de la reponse PrimOT", e);
+            }
+        }
+
+        @Override
+        public void close() {
+            response.close();
         }
     }
 }

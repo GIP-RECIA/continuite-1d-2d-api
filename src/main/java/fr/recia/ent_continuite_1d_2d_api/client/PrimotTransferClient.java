@@ -15,12 +15,13 @@
  */
 package fr.recia.ent_continuite_1d_2d_api.client;
 
-import java.io.OutputStream;
-
 public interface PrimotTransferClient {
 
     /**
-     * Recupere le zip de continuite PrimOT pour l'INE donne et en copie le contenu dans destination.
+     * Ouvre l'export PrimOT pour l'INE donne. Valide le statut de la reponse PrimOT immediatement
+     * (leve les exceptions metier ici, de maniere synchrone) - important pour que l'appelant puisse
+     * encore choisir le code HTTP de sa propre reponse avant de l'engager vers le client.
+     * L'appelant doit fermer le PrimotExport retourne (try-with-resources).
      */
-    void transferTo(String ine, OutputStream destination);
+    PrimotExport open(String ine);
 }

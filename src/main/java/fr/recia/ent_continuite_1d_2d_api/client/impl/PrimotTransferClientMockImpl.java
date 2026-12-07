@@ -15,17 +15,15 @@
  */
 package fr.recia.ent_continuite_1d_2d_api.client.impl;
 
+import fr.recia.ent_continuite_1d_2d_api.client.PrimotExport;
 import fr.recia.ent_continuite_1d_2d_api.client.PrimotTransferClient;
 import fr.recia.ent_continuite_1d_2d_api.exception.ExportIntrouvableException;
-import fr.recia.ent_continuite_1d_2d_api.exception.PrimotIndisponibleException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StreamUtils;
 
 import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.OutputStream;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 @Slf4j
@@ -36,17 +34,25 @@ public class PrimotTransferClientMockImpl implements PrimotTransferClient {
     private static final String INE_INTROUVABLE = "000000000XX";
 
     @Override
-    public void transferTo(String ine, OutputStream destination) {
+    public PrimotExport open(String ine) {
         if (INE_INTROUVABLE.equals(ine)) {
             throw new ExportIntrouvableException(ine);
         }
 
         log.debug("[mock] Fourniture d'un faux export pour l'INE {}", ine);
         String contenu = "Faux contenu de zip pour l'INE " + ine;
-        try {
-            StreamUtils.copy(new ByteArrayInputStream(contenu.getBytes(StandardCharsets.UTF_8)), destination);
-        } catch (IOException e) {
-            throw new PrimotIndisponibleException("[mock] Impossible d'ecrire le faux export", e);
-        }
+        InputStream content = new ByteArrayInputStream(contenu.getBytes(StandardCharsets.UTF_8));
+
+        return new PrimotExport() {
+            @Override
+            public InputStream getContent() {
+                return content;
+            }
+
+            @Override
+            public void close() {
+                // flux en memoire, rien a liberer
+            }
+        };
     }
 }

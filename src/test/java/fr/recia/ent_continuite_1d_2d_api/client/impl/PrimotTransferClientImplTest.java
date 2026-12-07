@@ -15,6 +15,7 @@
  */
 package fr.recia.ent_continuite_1d_2d_api.client.impl;
 
+import fr.recia.ent_continuite_1d_2d_api.client.PrimotExport;
 import fr.recia.ent_continuite_1d_2d_api.exception.ExportIntrouvableException;
 import fr.recia.ent_continuite_1d_2d_api.exception.PrimotAuthentificationException;
 import fr.recia.ent_continuite_1d_2d_api.exception.PrimotIndisponibleException;
@@ -23,9 +24,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.client.RestClient;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
@@ -53,51 +54,47 @@ class PrimotTransferClientImplTest {
     }
 
     @Test
-    void transferToShouldCopyBodyToDestinationWhenPrimotReturns200() {
+    void openShouldReturnExportWithBodyWhenPrimotReturns200() throws IOException {
         mockServer.expect(requestTo(BASE_URL + "/workspace/transfer/" + INE))
                 .andRespond(withSuccess("contenu-du-zip", MediaType.APPLICATION_OCTET_STREAM));
 
-        ByteArrayOutputStream destination = new ByteArrayOutputStream();
-        client.transferTo(INE, destination);
-
-        assertThat(destination.toString(StandardCharsets.UTF_8)).isEqualTo("contenu-du-zip");
+        try (PrimotExport export = client.open(INE)) {
+            String content = StreamUtils.copyToString(export.getContent(), StandardCharsets.UTF_8);
+            assertThat(content).isEqualTo("contenu-du-zip");
+        }
     }
 
     @Test
-    void transferToShouldThrowExportIntrouvableWhenPrimotReturns404() {
+    void openShouldThrowExportIntrouvableWhenPrimotReturns404() {
         mockServer.expect(requestTo(BASE_URL + "/workspace/transfer/" + INE))
                 .andRespond(withStatus(HttpStatus.NOT_FOUND));
 
-        assertThatThrownBy(() -> client.transferTo(INE, new ByteArrayOutputStream()))
-                .isInstanceOf(ExportIntrouvableException.class);
+        assertThatThrownBy(() -> client.open(INE)).isInstanceOf(ExportIntrouvableException.class);
     }
 
     @Test
-    void transferToShouldThrowPrimotAuthentificationWhenPrimotReturns302() {
+    void openShouldThrowPrimotAuthentificationWhenPrimotReturns302() {
         mockServer.expect(requestTo(BASE_URL + "/workspace/transfer/" + INE))
                 .andRespond(withStatus(HttpStatus.FOUND));
 
-        assertThatThrownBy(() -> client.transferTo(INE, new ByteArrayOutputStream()))
-                .isInstanceOf(PrimotAuthentificationException.class);
+        assertThatThrownBy(() -> client.open(INE)).isInstanceOf(PrimotAuthentificationException.class);
     }
 
     @Test
-    void transferToShouldThrowPrimotIndisponibleWhenPrimotReturns500() {
+    void openShouldThrowPrimotIndisponibleWhenPrimotReturns500() {
         mockServer.expect(requestTo(BASE_URL + "/workspace/transfer/" + INE))
                 .andRespond(withServerError());
 
-        assertThatThrownBy(() -> client.transferTo(INE, new ByteArrayOutputStream()))
-                .isInstanceOf(PrimotIndisponibleException.class);
+        assertThatThrownBy(() -> client.open(INE)).isInstanceOf(PrimotIndisponibleException.class);
     }
 
     @Test
-    void transferToShouldThrowPrimotIndisponibleWhenConnectionFails() {
+    void openShouldThrowPrimotIndisponibleWhenConnectionFails() {
         mockServer.expect(requestTo(BASE_URL + "/workspace/transfer/" + INE))
                 .andRespond(request -> {
                     throw new IOException("connexion refusee");
                 });
 
-        assertThatThrownBy(() -> client.transferTo(INE, new ByteArrayOutputStream()))
-                .isInstanceOf(PrimotIndisponibleException.class);
+        assertThatThrownBy(() -> client.open(INE)).isInstanceOf(PrimotIndisponibleException.class);
     }
 }
