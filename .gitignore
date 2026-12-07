@@ -42,4 +42,21 @@ build/
 ### VS Code ###
 .vscode/
 
+### Yarn ###
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
+.pnp.*
+
+node_modules
+node
+dist
+dist-ssr
+.env
+*.local
+
+### Tests ###
+playwright-report
+test-results
+
 *.bak
