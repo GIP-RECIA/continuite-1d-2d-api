@@ -18,13 +18,19 @@ package fr.recia.ent_continuite_1d_2d_api.client.impl;
 import fr.recia.ent_continuite_1d_2d_api.client.PrimotExport;
 import fr.recia.ent_continuite_1d_2d_api.client.PrimotTransferClient;
 import fr.recia.ent_continuite_1d_2d_api.exception.ExportIntrouvableException;
+import fr.recia.ent_continuite_1d_2d_api.exception.PrimotIndisponibleException;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 @Slf4j
 @Service
@@ -33,6 +39,14 @@ public class PrimotTransferClientMockImpl implements PrimotTransferClient {
 
     private static final String INE_INTROUVABLE = "000000000XX";
 
+    @PostConstruct
+    void init() {
+        log.warn("========================================================");
+        log.warn(" CLIENT PRIMOT MOCK ACTIF - AUCUN APPEL REEL VERS PRIMOT");
+        log.warn(" Les zips fournis sont des faux, generes localement");
+        log.warn("========================================================");
+    }
+
     @Override
     public PrimotExport open(String ine) {
         if (INE_INTROUVABLE.equals(ine)) {
@@ -40,8 +54,7 @@ public class PrimotTransferClientMockImpl implements PrimotTransferClient {
         }
 
         log.debug("[mock] Fourniture d'un faux export pour l'INE {}", ine);
-        String contenu = "Faux contenu de zip pour l'INE " + ine;
-        InputStream content = new ByteArrayInputStream(contenu.getBytes(StandardCharsets.UTF_8));
+        InputStream content = new ByteArrayInputStream(buildFakeZip(ine));
 
         return new PrimotExport() {
             @Override
@@ -54,5 +67,31 @@ public class PrimotTransferClientMockImpl implements PrimotTransferClient {
                 // flux en memoire, rien a liberer
             }
         };
+    }
+
+    /**
+     * Reproduit la structure reelle d'un export PrimOT (INE.zip > PrimOT > Mes documents / Documents partages)
+     * avec quelques faux fichiers, pour pouvoir tester un vrai telechargement de zip en local.
+     */
+    private static byte[] buildFakeZip(String ine) {
+        try (ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+             ZipOutputStream zip = new ZipOutputStream(buffer)) {
+
+            addEntry(zip, "PrimOT/Mes documents/exemple-personnel.txt",
+                    "Faux document personnel pour l'INE " + ine);
+            addEntry(zip, "PrimOT/Documents partages/exemple-partage.txt",
+                    "Faux document partage pour l'INE " + ine);
+
+            zip.finish();
+            return buffer.toByteArray();
+        } catch (IOException e) {
+            throw new PrimotIndisponibleException("[mock] Impossible de construire le faux zip", e);
+        }
+    }
+
+    private static void addEntry(ZipOutputStream zip, String name, String content) throws IOException {
+        zip.putNextEntry(new ZipEntry(name));
+        zip.write(content.getBytes(StandardCharsets.UTF_8));
+        zip.closeEntry();
     }
 }
