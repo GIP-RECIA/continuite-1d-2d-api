@@ -23,3 +23,9 @@ app:
     base-url: https://www.primot.fr
     username: primot-transfert
     password: ${PRIMOT_API_PASSWORD}
+  cas:
+    cas-service-id:
+    cas-server-url:
+    cas-server-login-url:
+    cas-ticket-callback:
+    ine-attribute-name:
