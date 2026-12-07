@@ -1,0 +1,3 @@
+spring:
+  application:
+    name: ent-continuite-1d-2d-api
