@@ -22,6 +22,7 @@ import org.apereo.cas.client.validation.Assertion;
 import org.apereo.cas.client.validation.Cas20ServiceTicketValidator;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.ProviderManager;
@@ -39,6 +40,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 @EnableWebSecurity
+@Profile("!mock-no-cas")
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -129,6 +131,7 @@ public class SecurityConfig {
                 .exceptionHandling(e -> e.authenticationEntryPoint(casAuthenticationEntryPoint))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/health-check").permitAll()
+                        .requestMatchers("/api/config").permitAll()
                         .requestMatchers(casProperties.getCasTicketCallback()).permitAll()
                         .anyRequest().authenticated());
 

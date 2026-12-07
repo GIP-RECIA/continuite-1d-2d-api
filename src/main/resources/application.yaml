@@ -29,3 +29,20 @@ app:
     cas-server-login-url:
     cas-ticket-callback:
     ine-attribute-name:
+
+  front:
+    # nom utilise pour le marquage DNMA (analytics) - a confirmer, calque sur la convention pronote-api
+    dnma-link-name: "CONTINUITE-ENT"
+
+    extended-uportal:
+      header:
+        component-path: "/resource-server/webjars/gip-recia__ui-webcomponents/dist/r-header.js"
+        props:
+          template-api-url: "/commun/portal_template_api.tpl.json"
+          fname: "ContinuiteEnt"
+          navigation-drawer-visible: "true"
+
+      footer:
+        component-path: "/resource-server/webjars/gip-recia__ui-webcomponents/dist/r-footer.js"
+        props:
+          template-api-url: "/commun/portal_template_api.tpl.json"
