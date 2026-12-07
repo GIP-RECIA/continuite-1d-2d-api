@@ -17,3 +17,9 @@
 spring:
   application:
     name: ent-continuite-1d-2d-api
+
+app:
+  primot:
+    base-url: https://www.primot.fr
+    username: primot-transfert
+    password: ${PRIMOT_API_PASSWORD}
