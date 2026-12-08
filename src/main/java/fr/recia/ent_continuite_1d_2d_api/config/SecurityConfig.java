@@ -65,10 +65,6 @@ public class SecurityConfig {
         return new Cas20ServiceTicketValidator(casProperties.getCasServerUrl());
     }
 
-    /**
-     * Resout l'identite depuis le nom du principal CAS (= uid) : LDAP confirme le 6e,
-     * puis la BDD referentiel resout l'INE. Plus de lecture directe de l'INE dans l'assertion CAS.
-     */
     @Bean
     public AuthenticationUserDetailsService<CasAssertionAuthenticationToken> casUserDetailsService(
             LdapSixthGradeClient ldapSixthGradeClient, ReferenceDataRepository referenceDataRepository
@@ -107,11 +103,7 @@ public class SecurityConfig {
         return new ProviderManager(casAuthenticationProvider);
     }
 
-    /**
-     * Redirige vers la page (plutot que le 401 brut par defaut de Spring Security) avec un code
-     * d'erreur exploitable par le front - AccessRefusedException (pas en 6e) vs le reste (INE
-     * introuvable en base, ticket CAS invalide...), traite comme une erreur technique generique.
-     */
+    // Redirige vers le front avec un code exploitable plutot que le 401 brut de Spring Security
     @Bean
     public AuthenticationFailureHandler authenticationFailureHandler() {
         return (request, response, exception) -> {

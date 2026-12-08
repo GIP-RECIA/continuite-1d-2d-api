@@ -17,11 +17,7 @@ package fr.recia.ent_continuite_1d_2d_api.exception;
 
 import org.springframework.security.core.AuthenticationException;
 
-/**
- * Etend AuthenticationException (pas RuntimeException) : levee depuis casUserDetailsService,
- * pendant l'authentification CAS elle-meme - doit etre routee vers l'AuthenticationFailureHandler,
- * pas vers le GlobalExceptionHandler (@ControllerAdvice, qui n'intercepte que les controllers).
- */
+// AuthenticationException (pas RuntimeException) pour etre routee vers l'AuthenticationFailureHandler
 public class AccessRefusedException extends AuthenticationException {
 
     public AccessRefusedException(String uid) {

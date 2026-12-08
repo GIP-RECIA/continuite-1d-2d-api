@@ -38,11 +38,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
-/**
- * Remplace SecurityConfig en developpement local (profil mock-no-cas) : pas de serveur CAS
- * disponible, on simule un uid deja authentifie et on le fait passer par la vraie chaine
- * LDAP -> BDD (impls mock), pour tester isSixthGrade/resolveIne sans vrai CAS.
- */
+// Remplace SecurityConfig en local (pas de vrai CAS) : simule un uid deja authentifie
 @Slf4j
 @Configuration
 @Profile("mock-no-cas")
