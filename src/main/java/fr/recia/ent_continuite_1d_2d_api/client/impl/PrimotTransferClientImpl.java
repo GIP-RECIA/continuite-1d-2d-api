@@ -36,7 +36,7 @@ import java.io.InputStream;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@Profile("!mock")
+@Profile("!mock-primot")
 public class PrimotTransferClientImpl implements PrimotTransferClient {
 
     private static final String TRANSFER_PATH = "/workspace/transfer/{ine}";

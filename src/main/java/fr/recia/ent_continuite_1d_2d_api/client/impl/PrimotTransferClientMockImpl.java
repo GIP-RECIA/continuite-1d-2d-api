@@ -34,7 +34,7 @@ import java.util.zip.ZipOutputStream;
 
 @Slf4j
 @Service
-@Profile("mock")
+@Profile("mock-primot")
 public class PrimotTransferClientMockImpl implements PrimotTransferClient {
 
     private static final String INE_INTROUVABLE = "000000000XX";
