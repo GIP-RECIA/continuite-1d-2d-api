@@ -31,6 +31,8 @@ This project includes:
   Byte Buddy agent under Apache License, Version 2.0
   continuite-1d-2d-api under Apache License, Version 2.0
   Hamcrest under BSD-3-Clause
+  HdrHistogram under Public Domain, per Creative Commons CC0 or BSD-2-Clause
+  HikariCP under The Apache Software License, Version 2.0
   Jackson-annotations under The Apache Software License, Version 2.0
   Jackson-core under The Apache Software License, Version 2.0
   jackson-databind under The Apache Software License, Version 2.0
@@ -52,7 +54,9 @@ This project includes:
   Log4j API to SLF4J Adapter under Apache-2.0
   Logback Classic Module under EPL-2.0 or LGPL-2.1-only
   Logback Core Module under EPL-2.0 or LGPL-2.1-only
+  mariadb-java-client under LGPL-2.1-or-later
   micrometer-commons under The Apache Software License, Version 2.0
+  micrometer-core under The Apache Software License, Version 2.0
   micrometer-observation under The Apache Software License, Version 2.0
   mockito-core under MIT
   mockito-junit-jupiter under MIT
@@ -68,21 +72,33 @@ This project includes:
   Spring Beans under Apache License, Version 2.0
   Spring Context under Apache License, Version 2.0
   Spring Core under Apache License, Version 2.0
+  Spring Data Core under Apache License, Version 2.0
+  Spring Data LDAP under Apache License, Version 2.0
   Spring Expression Language (SpEL) under Apache License, Version 2.0
+  Spring JDBC under Apache License, Version 2.0
   Spring TestContext Framework under Apache License, Version 2.0
+  Spring Transaction under Apache License, Version 2.0
   Spring Web under Apache License, Version 2.0
   Spring Web MVC under Apache License, Version 2.0
   spring-boot under Apache License, Version 2.0
   spring-boot-autoconfigure under Apache License, Version 2.0
+  spring-boot-data-commons under Apache License, Version 2.0
+  spring-boot-data-ldap under Apache License, Version 2.0
   spring-boot-http-converter under Apache License, Version 2.0
   spring-boot-jackson under Apache License, Version 2.0
+  spring-boot-jdbc under Apache License, Version 2.0
+  spring-boot-ldap under Apache License, Version 2.0
+  spring-boot-persistence under Apache License, Version 2.0
   spring-boot-resttestclient under Apache License, Version 2.0
   spring-boot-security under Apache License, Version 2.0
   spring-boot-security-test under Apache License, Version 2.0
   spring-boot-servlet under Apache License, Version 2.0
+  spring-boot-sql under Apache License, Version 2.0
   spring-boot-starter under Apache License, Version 2.0
+  spring-boot-starter-data-ldap under Apache License, Version 2.0
   spring-boot-starter-jackson under Apache License, Version 2.0
   spring-boot-starter-jackson-test under Apache License, Version 2.0
+  spring-boot-starter-jdbc under Apache License, Version 2.0
   spring-boot-starter-logging under Apache License, Version 2.0
   spring-boot-starter-security under Apache License, Version 2.0
   spring-boot-starter-security-test under Apache License, Version 2.0
@@ -95,9 +111,11 @@ This project includes:
   spring-boot-test under Apache License, Version 2.0
   spring-boot-test-autoconfigure under Apache License, Version 2.0
   spring-boot-tomcat under Apache License, Version 2.0
+  spring-boot-transaction under Apache License, Version 2.0
   spring-boot-web-server under Apache License, Version 2.0
   spring-boot-webmvc under Apache License, Version 2.0
   spring-boot-webmvc-test under Apache License, Version 2.0
+  spring-ldap-core under Apache License, Version 2.0
   spring-security-cas under Apache License, Version 2.0
   spring-security-config under Apache License, Version 2.0
   spring-security-core under Apache License, Version 2.0
