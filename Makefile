@@ -1,4 +1,14 @@
-.PHONY: mock mock-6e mock-non-6e
+.PHONY: test test-back test-front mock mock-6e mock-non-6e
+
+test: test-back test-front
+
+test-back:
+	./mvnw clean verify
+
+test-front:
+	yarn install --immutable
+	yarn lint
+	yarn build
 
 # Lance l'appli en mode mock (pas de vrai CAS, pas de vrai PrimOT) - par defaut, scenario 6e.
 mock: mock-6e
