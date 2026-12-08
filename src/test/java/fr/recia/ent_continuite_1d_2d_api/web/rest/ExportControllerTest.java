@@ -17,6 +17,7 @@ package fr.recia.ent_continuite_1d_2d_api.web.rest;
 
 import fr.recia.ent_continuite_1d_2d_api.client.PrimotExport;
 import fr.recia.ent_continuite_1d_2d_api.client.PrimotTransferClient;
+import fr.recia.ent_continuite_1d_2d_api.config.bean.AvailabilityProperties;
 import fr.recia.ent_continuite_1d_2d_api.exception.ExportIntrouvableException;
 import fr.recia.ent_continuite_1d_2d_api.security.CasStudentPrincipal;
 import fr.recia.ent_continuite_1d_2d_api.web.rest.exception.GlobalExceptionHandler;
@@ -61,6 +62,9 @@ class ExportControllerTest {
     @MockitoBean
     private PrimotTransferClient primotTransferClient;
 
+    @MockitoBean
+    private AvailabilityProperties availabilityProperties;
+
     /*
      * addFilters=false desactive toute la chaine de filtres Spring Security (y compris celui qui
      * ferait normalement vivre l'authentification le temps de la requete) - donc le post-processor
@@ -72,6 +76,7 @@ class ExportControllerTest {
         TestingAuthenticationToken authentication =
                 new TestingAuthenticationToken(new CasStudentPrincipal("jdupont", INE), null, "ROLE_USER");
         SecurityContextHolder.getContext().setAuthentication(authentication);
+        when(availabilityProperties.isCurrentlyAvailable()).thenReturn(true);
     }
 
     @AfterEach
@@ -110,6 +115,14 @@ class ExportControllerTest {
 
         mockMvc.perform(get("/api/export"))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void exportShouldReturn403WhenServiceUnavailable() throws Exception {
+        when(availabilityProperties.isCurrentlyAvailable()).thenReturn(false);
+
+        mockMvc.perform(get("/api/export"))
+                .andExpect(status().isForbidden());
     }
 
     @Test

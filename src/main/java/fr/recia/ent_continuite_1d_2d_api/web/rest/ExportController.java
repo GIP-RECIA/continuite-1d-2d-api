@@ -17,6 +17,8 @@ package fr.recia.ent_continuite_1d_2d_api.web.rest;
 
 import fr.recia.ent_continuite_1d_2d_api.client.PrimotExport;
 import fr.recia.ent_continuite_1d_2d_api.client.PrimotTransferClient;
+import fr.recia.ent_continuite_1d_2d_api.config.bean.AvailabilityProperties;
+import fr.recia.ent_continuite_1d_2d_api.exception.ServiceIndisponibleException;
 import fr.recia.ent_continuite_1d_2d_api.security.CasStudentPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -35,9 +37,14 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 public class ExportController {
 
     private final PrimotTransferClient primotTransferClient;
+    private final AvailabilityProperties availabilityProperties;
 
     @GetMapping("/export")
     public ResponseEntity<StreamingResponseBody> export(@AuthenticationPrincipal CasStudentPrincipal principal) {
+        if (!availabilityProperties.isCurrentlyAvailable()) {
+            throw new ServiceIndisponibleException("Ce service n'est plus disponible.");
+        }
+
         String ine = principal.getIne();
 
         // ouvert ici, de maniere synchrone : si PrimOT repond 404/302/500, l'exception remonte

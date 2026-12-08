@@ -30,6 +30,14 @@ app:
     cas-ticket-callback:
     ine-attribute-name:
 
+  availability:
+    # coupe-circuit manuel + fenetre d'activite reelle du telechargement.
+    # end-date est l'unique source de verite : elle est a la fois appliquee (403 au-dela) et
+    # affichee au front (reformatee en jj/mm/aaaa par ConfigurationController), pas de doublon a synchroniser
+    enabled: true
+    start-date: "2026-12-01"
+    end-date: "2026-12-31"
+
   front:
     # nom utilise pour le marquage DNMA (analytics) - a confirmer, calque sur la convention pronote-api
     dnma-link-name: "CONTINUITE-ENT"

@@ -15,6 +15,7 @@
  */
 package fr.recia.ent_continuite_1d_2d_api.web.rest;
 
+import fr.recia.ent_continuite_1d_2d_api.config.bean.AvailabilityProperties;
 import fr.recia.ent_continuite_1d_2d_api.config.bean.FrontProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -23,6 +24,8 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 @RestController
@@ -30,10 +33,18 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ConfigurationController {
 
+    private static final DateTimeFormatter DEADLINE_DATE_FORMAT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
     private final FrontProperties frontProperties;
+    private final AvailabilityProperties availabilityProperties;
 
     @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Object>> getConfiguration() {
-        return ResponseEntity.ok(Map.of("front", frontProperties));
+        LocalDate endDate = availabilityProperties.getEndDate();
+
+        return ResponseEntity.ok(Map.of(
+                "front", frontProperties,
+                "export", Map.of("deadlineDate", endDate == null ? "" : endDate.format(DEADLINE_DATE_FORMAT)),
+                "available", availabilityProperties.isCurrentlyAvailable()));
     }
 }

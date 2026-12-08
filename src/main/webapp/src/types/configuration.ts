@@ -29,6 +29,12 @@ export interface FrontProperties {
   dnmaLinkName: string | undefined
 }
 
+export interface ExportProperties {
+  deadlineDate: string | undefined
+}
+
 export interface Configuration {
   front: FrontProperties
+  export: ExportProperties
+  available: boolean
 }

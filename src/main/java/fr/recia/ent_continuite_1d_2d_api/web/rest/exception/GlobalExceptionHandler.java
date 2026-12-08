@@ -18,6 +18,7 @@ package fr.recia.ent_continuite_1d_2d_api.web.rest.exception;
 import fr.recia.ent_continuite_1d_2d_api.exception.ExportIntrouvableException;
 import fr.recia.ent_continuite_1d_2d_api.exception.PrimotAuthentificationException;
 import fr.recia.ent_continuite_1d_2d_api.exception.PrimotIndisponibleException;
+import fr.recia.ent_continuite_1d_2d_api.exception.ServiceIndisponibleException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -50,5 +51,12 @@ public class GlobalExceptionHandler {
         log.error(e.getMessage(), e.getCause());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(Map.of("error", "PRIMOT_UNAVAILABLE", "message", "Service PrimOT indisponible"));
+    }
+
+    @ExceptionHandler(ServiceIndisponibleException.class)
+    public ResponseEntity<Map<String, String>> handleServiceIndisponible(ServiceIndisponibleException e) {
+        log.info(e.getMessage());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("error", "SERVICE_UNAVAILABLE", "message", e.getMessage()));
     }
 }

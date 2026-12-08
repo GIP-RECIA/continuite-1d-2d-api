@@ -15,14 +15,22 @@
 -->
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useConfiguration } from '@/composables/useConfiguration'
 
 type DownloadState = 'idle' | 'loading' | 'not-found' | 'error'
 
 const { t } = useI18n()
+const { configuration } = useConfiguration()
 
 const state = ref<DownloadState>('idle')
+
+// repli si /api/config n'a pas encore repondu (ou a echoue) - jamais de texte casse a l'affichage
+const deadlineDate = computed(() => configuration.value?.export.deadlineDate ?? '31/12/2026')
+
+// optimiste tant que la config n'a pas repondu : le back reste de toute facon le vrai garde-fou
+const isAvailable = computed(() => configuration.value?.available ?? true)
 
 function extractFileName(contentDisposition: string | null): string {
   const match = contentDisposition?.match(/filename="(.+)"/)
@@ -66,30 +74,40 @@ async function downloadExport() {
 
 <template>
   <div class="export-download">
-    <p>{{ t('export.intro') }}</p>
+    <template v-if="isAvailable">
+      <p>{{ t('export.intro', { date: deadlineDate }) }}</p>
 
-    <button
-      type="button"
-      class="btn-primary"
-      :disabled="state === 'loading'"
-      @click="downloadExport"
-    >
-      {{ state === 'loading' ? t('export.loadingButton') : t('export.downloadButton') }}
-    </button>
+      <button
+        type="button"
+        class="btn-primary"
+        :disabled="state === 'loading'"
+        @click="downloadExport"
+      >
+        {{ state === 'loading' ? t('export.loadingButton') : t('export.downloadButton') }}
+      </button>
+
+      <p
+        v-if="state === 'not-found'"
+        class="export-download__not-found"
+        role="status"
+      >
+        {{ t('export.notFound') }}
+      </p>
+      <p
+        v-else-if="state === 'error'"
+        class="export-download__error"
+        role="alert"
+      >
+        {{ t('export.error') }}
+      </p>
+    </template>
 
     <p
-      v-if="state === 'not-found'"
-      class="export-download__not-found"
+      v-else
+      class="export-download__not-available"
       role="status"
     >
-      {{ t('export.notFound') }}
-    </p>
-    <p
-      v-else-if="state === 'error'"
-      class="export-download__error"
-      role="alert"
-    >
-      {{ t('export.error') }}
+      {{ t('export.notAvailable') }}
     </p>
   </div>
 </template>

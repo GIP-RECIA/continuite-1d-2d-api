@@ -7,10 +7,11 @@
     "error": "The service seems unavailable. Please try again later."
   },
   "export": {
-    "intro": "If you had a PrimOT account, you can retrieve your documents until 31/12/2026 (date to be confirmed) by clicking the button below.",
+    "intro": "If you had a PrimOT account, you can retrieve your documents until {date} by clicking the button below.",
     "downloadButton": "Retrieve my documents",
     "loadingButton": "Retrieving…",
     "notFound": "No document was found for your account.",
-    "error": "The service seems unavailable. Please try again later."
+    "error": "The service seems unavailable. Please try again later.",
+    "notAvailable": "This service is no longer available."
   }
 }
