@@ -32,6 +32,7 @@ This project includes:
   Caffeine cache under Apache License, Version 2.0
   continuite-1d-2d-api under Apache License, Version 2.0
   error-prone annotations under Apache 2.0
+  H2 Database Engine under MPL 2.0 or EPL 1.0
   Hamcrest under BSD-3-Clause
   HdrHistogram under Public Domain, per Creative Commons CC0 or BSD-2-Clause
   HikariCP under The Apache Software License, Version 2.0
@@ -130,4 +131,5 @@ This project includes:
   tomcat-embed-core under Apache License, Version 2.0
   tomcat-embed-el under Apache License, Version 2.0
   tomcat-embed-websocket under Apache License, Version 2.0
+  UnboundID LDAP SDK for Java under Apache License, Version 2 or GNU General Public License version 2 (GPLv2) or GNU Lesser General Public License version 2.1 (LGPLv2.1) or UnboundID LDAP SDK Free Use License
 
