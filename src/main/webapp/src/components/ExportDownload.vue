@@ -15,16 +15,33 @@
 -->
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useConfiguration } from '@/composables/useConfiguration'
 
-type DownloadState = 'idle' | 'loading' | 'not-found' | 'error'
+type DownloadState = 'idle' | 'loading' | 'not-found' | 'not-eligible' | 'error'
 
 const { t } = useI18n()
 const { configuration } = useConfiguration()
 
 const state = ref<DownloadState>('idle')
+
+const knownBeforeClick = ref(false)
+onMounted(() => {
+  const params = new URLSearchParams(window.location.search)
+  const error = params.get('error')
+
+  if (error === 'not-eligible' || error === 'technical') {
+    state.value = error === 'not-eligible'
+      ? 'not-eligible'
+      : 'error'
+    knownBeforeClick.value = true
+    params.delete('error')
+    window.history.replaceState({}, '', `${window.location.pathname}${params.toString()
+      ? `?${params}`
+      : ''}`)
+  }
+})
 
 // repli si /api/config n'a pas encore repondu (ou a echoue) - jamais de texte casse a l'affichage
 const deadlineDate = computed(() => configuration.value?.export.deadlineDate ?? '31/12/2026')
@@ -45,6 +62,10 @@ async function downloadExport() {
 
     if (response.status === 404) {
       state.value = 'not-found'
+      return
+    }
+    if (response.status === 403) {
+      state.value = 'not-eligible'
       return
     }
     if (!response.ok) {
@@ -75,16 +96,18 @@ async function downloadExport() {
 <template>
   <div class="export-download">
     <template v-if="isAvailable">
-      <p>{{ t('export.intro', { date: deadlineDate }) }}</p>
+      <template v-if="!knownBeforeClick">
+        <p>{{ t('export.intro', { date: deadlineDate }) }}</p>
 
-      <button
-        type="button"
-        class="btn-primary"
-        :disabled="state === 'loading'"
-        @click="downloadExport"
-      >
-        {{ state === 'loading' ? t('export.loadingButton') : t('export.downloadButton') }}
-      </button>
+        <button
+          type="button"
+          class="btn-primary"
+          :disabled="state === 'loading'"
+          @click="downloadExport"
+        >
+          {{ state === 'loading' ? t('export.loadingButton') : t('export.downloadButton') }}
+        </button>
+      </template>
 
       <p
         v-if="state === 'not-found'"
@@ -92,6 +115,13 @@ async function downloadExport() {
         role="status"
       >
         {{ t('export.notFound') }}
+      </p>
+      <p
+        v-else-if="state === 'not-eligible'"
+        class="export-download__not-eligible"
+        role="status"
+      >
+        {{ t('export.notEligible') }}
       </p>
       <p
         v-else-if="state === 'error'"

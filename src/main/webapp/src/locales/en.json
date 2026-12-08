@@ -11,6 +11,7 @@
     "downloadButton": "Retrieve my documents",
     "loadingButton": "Retrieving…",
     "notFound": "No document was found for your account.",
+    "notEligible": "This service is reserved for sixth-grade students.",
     "error": "The service seems unavailable. Please try again later.",
     "notAvailable": "This service is no longer available."
   }

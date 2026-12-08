@@ -15,7 +15,10 @@
  */
 package fr.recia.ent_continuite_1d_2d_api.config;
 
+import fr.recia.ent_continuite_1d_2d_api.client.LdapSixthGradeClient;
 import fr.recia.ent_continuite_1d_2d_api.config.bean.CasProperties;
+import fr.recia.ent_continuite_1d_2d_api.exception.AccessRefusedException;
+import fr.recia.ent_continuite_1d_2d_api.repository.ReferenceDataRepository;
 import fr.recia.ent_continuite_1d_2d_api.security.CasStudentPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.apereo.cas.client.validation.Assertion;
@@ -36,6 +39,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.AuthenticationUserDetailsService;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationFailureHandler;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
@@ -62,23 +66,25 @@ public class SecurityConfig {
     }
 
     /**
-     * Extrait l'INE depuis les attributs CAS. Le nom de l'attribut (app.cas.ine-attribute-name)
-     * doit etre confirme avec l'equipe CAS/ENT avant la mise en prod - en cas d'absence,
-     * on echoue explicitement plutot que de laisser passer un INE nul/incorrect.
+     * Resout l'identite depuis le nom du principal CAS (= uid) : LDAP confirme le 6e,
+     * puis la BDD referentiel resout l'INE. Plus de lecture directe de l'INE dans l'assertion CAS.
      */
     @Bean
-    public AuthenticationUserDetailsService<CasAssertionAuthenticationToken> casUserDetailsService() {
+    public AuthenticationUserDetailsService<CasAssertionAuthenticationToken> casUserDetailsService(
+            LdapSixthGradeClient ldapSixthGradeClient, ReferenceDataRepository referenceDataRepository
+    ) {
         return token -> {
             Assertion assertion = token.getAssertion();
-            String username = assertion.getPrincipal().getName();
-            Object ine = assertion.getPrincipal().getAttributes().get(casProperties.getIneAttributeName());
+            String uid = assertion.getPrincipal().getName();
 
-            if (ine == null) {
-                throw new BadCredentialsException(
-                        "Attribut CAS '" + casProperties.getIneAttributeName() + "' absent pour l'utilisateur " + username);
+            if (!ldapSixthGradeClient.isSixthGrade(uid)) {
+                throw new AccessRefusedException(uid);
             }
 
-            return new CasStudentPrincipal(username, ine.toString());
+            String ine = referenceDataRepository.resolveIne(uid)
+                    .orElseThrow(() -> new BadCredentialsException("INE introuvable en base referentiel pour " + uid));
+
+            return new CasStudentPrincipal(uid, ine);
         };
     }
 
@@ -101,11 +107,27 @@ public class SecurityConfig {
         return new ProviderManager(casAuthenticationProvider);
     }
 
+    /**
+     * Redirige vers la page (plutot que le 401 brut par defaut de Spring Security) avec un code
+     * d'erreur exploitable par le front - AccessRefusedException (pas en 6e) vs le reste (INE
+     * introuvable en base, ticket CAS invalide...), traite comme une erreur technique generique.
+     */
     @Bean
-    public CasAuthenticationFilter casAuthenticationFilter(AuthenticationManager authenticationManager) {
+    public AuthenticationFailureHandler authenticationFailureHandler() {
+        return (request, response, exception) -> {
+            String reason = exception instanceof AccessRefusedException ? "not-eligible" : "technical";
+            response.sendRedirect(request.getContextPath() + "/?error=" + reason);
+        };
+    }
+
+    @Bean
+    public CasAuthenticationFilter casAuthenticationFilter(
+            AuthenticationManager authenticationManager, AuthenticationFailureHandler authenticationFailureHandler
+    ) {
         CasAuthenticationFilter filter = new CasAuthenticationFilter();
         filter.setAuthenticationManager(authenticationManager);
         filter.setFilterProcessesUrl(casProperties.getCasTicketCallback());
+        filter.setAuthenticationFailureHandler(authenticationFailureHandler);
         return filter;
     }
 

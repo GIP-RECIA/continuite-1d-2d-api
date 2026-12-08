@@ -11,6 +11,7 @@
     "downloadButton": "Récupérer mes documents",
     "loadingButton": "Récupération en cours…",
     "notFound": "Aucun document n'a été trouvé pour votre compte.",
+    "notEligible": "Ce service est réservé aux élèves de 6ème.",
     "error": "Le service semble indisponible. Veuillez réessayer ultérieurement.",
     "notAvailable": "Ce service n'est plus disponible."
   }

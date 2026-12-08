@@ -19,6 +19,17 @@ spring:
     name: ent-continuite-1d-2d-api
 
 app:
+  ldap:
+    urls:
+    base:
+    username:
+    password:
+
+  referentiel:
+    url:
+    username:
+    password:
+
   primot:
     base-url: https://www.primot.fr
     username: primot-transfert
