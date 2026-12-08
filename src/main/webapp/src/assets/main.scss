@@ -14,11 +14,16 @@
  * limitations under the License.
  */
 
+@use 'sass:map';
 @use 'ress/dist/ress.min.css';
 @use '@gip-recia/ui/core' as *;
 @use '@gip-recia/ui/functions' as *;
 @use '@gip-recia/ui/mixins' as *;
 @use '@gip-recia/ui/global';
+@use '@gip-recia/ui/components/buttons';
+@use '@gip-recia/ui/components/fields';
+@use '@gip-recia/ui/components/tags';
+@use '@gip-recia/ui/layouts';
 
 r-header {
   display: block;
@@ -29,4 +34,51 @@ html,
 body,
 #app {
   height: 100%;
+}
+
+#app {
+  background-color: var(--#{$prefix}body-bg);
+  font-family: $dm-sans;
+  font-style: normal;
+  font-weight: normal;
+  font-size: var(--#{$prefix}body-font-size);
+  letter-spacing: 0;
+  color: var(--#{$prefix}body);
+
+  display: grid;
+  min-height: 100%;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'header'
+    'main'
+    'footer';
+
+  > header {
+    grid-area: header;
+    height: var(--recia-header-height, 68px);
+  }
+
+  > main {
+    grid-area: main;
+    padding-top: 32px;
+    padding-bottom: 40px;
+    display: grid;
+    grid-auto-rows: min-content;
+    row-gap: 40px;
+
+    > * {
+      min-width: 0;
+    }
+  }
+
+  > footer {
+    grid-area: footer;
+  }
+
+  @media (width >= map.get($grid-breakpoints, md)) {
+    > main {
+      padding-bottom: 60px;
+      row-gap: 60px;
+    }
+  }
 }

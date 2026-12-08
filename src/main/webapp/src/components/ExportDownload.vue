@@ -70,6 +70,7 @@ async function downloadExport() {
 
     <button
       type="button"
+      class="btn-primary"
       :disabled="state === 'loading'"
       @click="downloadExport"
     >
@@ -92,3 +93,12 @@ async function downloadExport() {
     </p>
   </div>
 </template>
+
+<style scoped>
+.export-download {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+</style>

@@ -52,12 +52,14 @@ onMounted(() => {
     id="main"
     tabindex="-1"
   >
-    <r-page-layout
-      :back-link="backLink"
-      :page-title="t('app.pageTitle')"
-    >
-      <ExportDownload />
-    </r-page-layout>
+    <div class="container">
+      <r-page-layout
+        :back-link="JSON.stringify(backLink)"
+        :page-title="t('app.pageTitle')"
+      >
+        <ExportDownload />
+      </r-page-layout>
+    </div>
   </main>
 
   <footer>
