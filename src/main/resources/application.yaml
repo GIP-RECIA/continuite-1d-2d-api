@@ -17,6 +17,10 @@
 spring:
   application:
     name: ent-continuite-1d-2d-api
+  cache:
+    cache-names: sixthGrade
+    caffeine:
+      spec: maximumSize=10000,expireAfterWrite=10m
 
 app:
   ldap:
@@ -39,7 +43,6 @@ app:
     cas-server-url:
     cas-server-login-url:
     cas-ticket-callback:
-    ine-attribute-name:
 
   availability:
     # coupe-circuit manuel + fenetre d'activite reelle du telechargement.

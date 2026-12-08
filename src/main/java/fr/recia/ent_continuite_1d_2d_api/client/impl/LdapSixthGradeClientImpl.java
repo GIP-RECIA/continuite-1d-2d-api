@@ -18,6 +18,7 @@ package fr.recia.ent_continuite_1d_2d_api.client.impl;
 import fr.recia.ent_continuite_1d_2d_api.client.LdapSixthGradeClient;
 import fr.recia.ent_continuite_1d_2d_api.config.bean.LdapProperties;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Profile;
 import org.springframework.ldap.core.AttributesMapper;
 import org.springframework.ldap.core.LdapTemplate;
@@ -36,6 +37,7 @@ public class LdapSixthGradeClientImpl implements LdapSixthGradeClient {
     private final LdapProperties ldapProperties;
 
     @Override
+    @Cacheable("sixthGrade")
     public boolean isSixthGrade(String uid) {
         var query = LdapQueryBuilder.query()
                 .where("objectClass").is(OBJECT_CLASS)

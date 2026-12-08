@@ -29,7 +29,6 @@ public class CasProperties {
     private String casServerUrl;
     private String casServerLoginUrl;
     private String casTicketCallback;
-    private String ineAttributeName;
 
     @PostConstruct
     void init() {
