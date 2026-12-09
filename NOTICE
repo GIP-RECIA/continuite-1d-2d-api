@@ -32,10 +32,8 @@ This project includes:
   Caffeine cache under Apache License, Version 2.0
   continuite-1d-2d-api under Apache License, Version 2.0
   error-prone annotations under Apache 2.0
-  H2 Database Engine under MPL 2.0 or EPL 1.0
   Hamcrest under BSD-3-Clause
   HdrHistogram under Public Domain, per Creative Commons CC0 or BSD-2-Clause
-  HikariCP under The Apache Software License, Version 2.0
   Jackson-annotations under The Apache Software License, Version 2.0
   Jackson-core under The Apache Software License, Version 2.0
   jackson-databind under The Apache Software License, Version 2.0
@@ -57,7 +55,6 @@ This project includes:
   Log4j API to SLF4J Adapter under Apache-2.0
   Logback Classic Module under EPL-2.0 or LGPL-2.1-only
   Logback Core Module under EPL-2.0 or LGPL-2.1-only
-  mariadb-java-client under LGPL-2.1-or-later
   micrometer-commons under The Apache Software License, Version 2.0
   micrometer-core under The Apache Software License, Version 2.0
   micrometer-observation under The Apache Software License, Version 2.0
@@ -79,7 +76,6 @@ This project includes:
   Spring Data Core under Apache License, Version 2.0
   Spring Data LDAP under Apache License, Version 2.0
   Spring Expression Language (SpEL) under Apache License, Version 2.0
-  Spring JDBC under Apache License, Version 2.0
   Spring TestContext Framework under Apache License, Version 2.0
   Spring Transaction under Apache License, Version 2.0
   Spring Web under Apache License, Version 2.0
@@ -91,20 +87,17 @@ This project includes:
   spring-boot-data-ldap under Apache License, Version 2.0
   spring-boot-http-converter under Apache License, Version 2.0
   spring-boot-jackson under Apache License, Version 2.0
-  spring-boot-jdbc under Apache License, Version 2.0
   spring-boot-ldap under Apache License, Version 2.0
   spring-boot-persistence under Apache License, Version 2.0
   spring-boot-resttestclient under Apache License, Version 2.0
   spring-boot-security under Apache License, Version 2.0
   spring-boot-security-test under Apache License, Version 2.0
   spring-boot-servlet under Apache License, Version 2.0
-  spring-boot-sql under Apache License, Version 2.0
   spring-boot-starter under Apache License, Version 2.0
   spring-boot-starter-cache under Apache License, Version 2.0
   spring-boot-starter-data-ldap under Apache License, Version 2.0
   spring-boot-starter-jackson under Apache License, Version 2.0
   spring-boot-starter-jackson-test under Apache License, Version 2.0
-  spring-boot-starter-jdbc under Apache License, Version 2.0
   spring-boot-starter-logging under Apache License, Version 2.0
   spring-boot-starter-security under Apache License, Version 2.0
   spring-boot-starter-security-test under Apache License, Version 2.0
