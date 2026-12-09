@@ -46,9 +46,11 @@ class LdapSixthGradeClientImplTest {
 
         directoryServer.add(new Entry("dn: " + BASE_DN, "objectClass: top", "objectClass: domain", "dc: esco-centre"));
         directoryServer.add(new Entry("dn: uid=uid-6e," + BASE_DN,
-                "objectClass: top", "objectClass: ENTEleve", "uid: uid-6e", "ENTEleveFiliere: 6EME"));
+                "objectClass: top", "objectClass: ENTEleve", "uid: uid-6e",
+                "ENTEleveFiliere: 6EME", "ENTEleveINE: 1234567890A"));
         directoryServer.add(new Entry("dn: uid=uid-3e," + BASE_DN,
-                "objectClass: top", "objectClass: ENTEleve", "uid: uid-3e", "ENTEleveFiliere: 3EME"));
+                "objectClass: top", "objectClass: ENTEleve", "uid: uid-3e",
+                "ENTEleveFiliere: 3EME", "ENTEleveINE: 0987654321B"));
 
         LdapContextSource contextSource = new LdapContextSource();
         contextSource.setUrl("ldap://localhost:" + directoryServer.getListenPort());
@@ -67,17 +69,17 @@ class LdapSixthGradeClientImplTest {
     }
 
     @Test
-    void isSixthGradeShouldReturnTrueForSixthGradeStudent() {
-        assertThat(client.isSixthGrade("uid-6e")).isTrue();
+    void resolveIneShouldReturnIneForSixthGradeStudent() {
+        assertThat(client.resolveIne("uid-6e")).contains("1234567890A");
     }
 
     @Test
-    void isSixthGradeShouldReturnFalseForOtherGrade() {
-        assertThat(client.isSixthGrade("uid-3e")).isFalse();
+    void resolveIneShouldReturnEmptyForOtherGrade() {
+        assertThat(client.resolveIne("uid-3e")).isEmpty();
     }
 
     @Test
-    void isSixthGradeShouldReturnFalseForUnknownUid() {
-        assertThat(client.isSixthGrade("uid-inconnu")).isFalse();
+    void resolveIneShouldReturnEmptyForUnknownUid() {
+        assertThat(client.resolveIne("uid-inconnu")).isEmpty();
     }
 }

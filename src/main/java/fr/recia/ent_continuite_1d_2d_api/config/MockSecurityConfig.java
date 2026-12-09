@@ -16,7 +16,6 @@
 package fr.recia.ent_continuite_1d_2d_api.config;
 
 import fr.recia.ent_continuite_1d_2d_api.client.LdapSixthGradeClient;
-import fr.recia.ent_continuite_1d_2d_api.repository.ReferenceDataRepository;
 import fr.recia.ent_continuite_1d_2d_api.security.CasStudentPrincipal;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -49,12 +48,12 @@ public class MockSecurityConfig {
 
     @Bean
     public SecurityFilterChain mockFilterChain(
-            HttpSecurity http, LdapSixthGradeClient ldapSixthGradeClient, ReferenceDataRepository referenceDataRepository
+            HttpSecurity http, LdapSixthGradeClient ldapSixthGradeClient
     ) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .addFilterBefore(
-                        new MockAuthenticationFilter(mockUid, ldapSixthGradeClient, referenceDataRepository),
+                        new MockAuthenticationFilter(mockUid, ldapSixthGradeClient),
                         UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll());
         return http.build();
@@ -66,24 +65,21 @@ public class MockSecurityConfig {
 
         private final String uid;
         private final LdapSixthGradeClient ldapSixthGradeClient;
-        private final ReferenceDataRepository referenceDataRepository;
 
         @Override
         protected void doFilterInternal(
                 HttpServletRequest request, HttpServletResponse response, FilterChain filterChain
         ) throws ServletException, IOException {
-            if (!ldapSixthGradeClient.isSixthGrade(uid)) {
+            var ine = ldapSixthGradeClient.resolveIne(uid);
+            if (ine.isEmpty()) {
                 log.warn("[mock] uid {} non scolarise en 6eme - 403", uid);
                 response.sendError(HttpServletResponse.SC_FORBIDDEN, "non scolarise en 6eme (mock)");
                 return;
             }
 
-            String ine = referenceDataRepository.resolveIne(uid)
-                    .orElseThrow(() -> new IllegalStateException("[mock] INE introuvable pour uid " + uid));
-
-            log.warn("[mock] uid simule : {} -> INE {}", uid, ine);
+            log.warn("[mock] uid simule : {} -> INE {}", uid, ine.get());
             SecurityContextHolder.getContext().setAuthentication(
-                    new TestingAuthenticationToken(new CasStudentPrincipal(uid, ine), null, "ROLE_USER"));
+                    new TestingAuthenticationToken(new CasStudentPrincipal(uid, ine.get()), null, "ROLE_USER"));
             filterChain.doFilter(request, response);
         }
     }

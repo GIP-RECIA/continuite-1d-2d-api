@@ -18,7 +18,6 @@ package fr.recia.ent_continuite_1d_2d_api.config;
 import fr.recia.ent_continuite_1d_2d_api.client.LdapSixthGradeClient;
 import fr.recia.ent_continuite_1d_2d_api.config.bean.CasProperties;
 import fr.recia.ent_continuite_1d_2d_api.exception.AccessRefusedException;
-import fr.recia.ent_continuite_1d_2d_api.repository.ReferenceDataRepository;
 import fr.recia.ent_continuite_1d_2d_api.security.CasStudentPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.apereo.cas.client.validation.Assertion;
@@ -27,7 +26,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.cas.ServiceProperties;
 import org.springframework.security.cas.authentication.CasAssertionAuthenticationToken;
@@ -67,18 +65,14 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationUserDetailsService<CasAssertionAuthenticationToken> casUserDetailsService(
-            LdapSixthGradeClient ldapSixthGradeClient, ReferenceDataRepository referenceDataRepository
+            LdapSixthGradeClient ldapSixthGradeClient
     ) {
         return token -> {
             Assertion assertion = token.getAssertion();
             String uid = assertion.getPrincipal().getName();
 
-            if (!ldapSixthGradeClient.isSixthGrade(uid)) {
-                throw new AccessRefusedException(uid);
-            }
-
-            String ine = referenceDataRepository.resolveIne(uid)
-                    .orElseThrow(() -> new BadCredentialsException("INE introuvable en base referentiel pour " + uid));
+            String ine = ldapSixthGradeClient.resolveIne(uid)
+                    .orElseThrow(() -> new AccessRefusedException(uid));
 
             return new CasStudentPrincipal(uid, ine);
         };

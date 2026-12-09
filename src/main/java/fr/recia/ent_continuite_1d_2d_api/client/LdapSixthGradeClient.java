@@ -15,7 +15,9 @@
  */
 package fr.recia.ent_continuite_1d_2d_api.client;
 
+import java.util.Optional;
+
 public interface LdapSixthGradeClient {
 
-    boolean isSixthGrade(String uid);
+    Optional<String> resolveIne(String uid);
 }

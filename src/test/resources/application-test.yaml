@@ -23,16 +23,11 @@ app:
     cas-server-login-url: https://localhost-cas/cas/login
     cas-ticket-callback: /login/cas
 
-  # LdapConfig/ReferentielDataSourceConfig sont actifs ici (profil "test" != "mock") -
+  # LdapConfig est actif ici (profil "test" != "mock") -
   # il faut des valeurs non vides pour que les beans se construisent, meme sans connexion reelle.
   ldap:
     urls:
       - ldap://localhost-ldap:389/
     base: dc=localhost,dc=fr
     username: cn=test,dc=localhost,dc=fr
-    password: test
-
-  referentiel:
-    url: jdbc:mariadb://localhost-referentiel:3306/test
-    username: test
     password: test

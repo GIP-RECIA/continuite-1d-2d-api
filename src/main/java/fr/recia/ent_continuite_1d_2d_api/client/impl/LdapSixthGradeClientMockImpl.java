@@ -20,20 +20,24 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
-import java.util.Set;
+import java.util.Map;
+import java.util.Optional;
 
 @Slf4j
 @Service
 @Profile("mock")
 public class LdapSixthGradeClientMockImpl implements LdapSixthGradeClient {
 
-    // uid geres par le profil mock - alignes sur le seed docker-referentiel-test
-    private static final Set<String> SIXTH_GRADE_UIDS = Set.of("F1700joj", "mock-6e");
+    // uid geres par le profil mock - alignes sur les scenarios du Makefile
+    private static final Map<String, String> INE_BY_UID = Map.of(
+            "F1700joj", "1234567890A",
+            "mock-6e", "0000000001A"
+    );
 
     @Override
-    public boolean isSixthGrade(String uid) {
-        boolean sixthGrade = SIXTH_GRADE_UIDS.contains(uid);
-        log.debug("[mock] isSixthGrade({}) = {}", uid, sixthGrade);
-        return sixthGrade;
+    public Optional<String> resolveIne(String uid) {
+        Optional<String> ine = Optional.ofNullable(INE_BY_UID.get(uid));
+        log.debug("[mock] resolveIne({}) = {}", uid, ine);
+        return ine;
     }
 }

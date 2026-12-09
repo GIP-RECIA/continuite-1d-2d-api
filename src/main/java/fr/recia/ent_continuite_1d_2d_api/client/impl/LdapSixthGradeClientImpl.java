@@ -25,6 +25,10 @@ import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.query.LdapQueryBuilder;
 import org.springframework.stereotype.Service;
 
+import javax.naming.directory.Attribute;
+import java.util.List;
+import java.util.Optional;
+
 @Service
 @RequiredArgsConstructor
 @Profile("!mock")
@@ -32,18 +36,25 @@ public class LdapSixthGradeClientImpl implements LdapSixthGradeClient {
 
     private static final String OBJECT_CLASS = "ENTEleve";
     private static final String FILIERE_ATTRIBUTE = "ENTEleveFiliere";
+    private static final String INE_ATTRIBUTE = "ENTEleveINE";
 
     private final LdapTemplate ldapTemplate;
     private final LdapProperties ldapProperties;
 
     @Override
     @Cacheable("sixthGrade")
-    public boolean isSixthGrade(String uid) {
+    public Optional<String> resolveIne(String uid) {
         var query = LdapQueryBuilder.query()
+                .attributes(INE_ATTRIBUTE)
                 .where("objectClass").is(OBJECT_CLASS)
                 .and("uid").is(uid)
                 .and(FILIERE_ATTRIBUTE).is(ldapProperties.getSixthGradeValue());
 
-        return !ldapTemplate.search(query, (AttributesMapper<String>) attrs -> uid).isEmpty();
+        List<String> results = ldapTemplate.search(query, (AttributesMapper<String>) attrs -> {
+            Attribute ine = attrs.get(INE_ATTRIBUTE);
+            return ine != null ? (String) ine.get() : null;
+        });
+
+        return results.isEmpty() ? Optional.empty() : Optional.ofNullable(results.get(0));
     }
 }

@@ -29,11 +29,6 @@ app:
     username:
     password:
 
-  referentiel:
-    url:
-    username:
-    password:
-
   primot:
     base-url: https://www.primot.fr
     username: primot-transfert
