@@ -24,12 +24,11 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Set;
 
 @Slf4j
 public class AuthorizedDomainFilter extends OncePerRequestFilter {
 
-    private static final Set<String> EXCLUDED_PATHS = Set.of("/health-check", "/api/config");
+    private static final String EXPORT_PATH = "/api/export";
 
     private final CasProperties casProperties;
 
@@ -40,7 +39,9 @@ public class AuthorizedDomainFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        if (EXCLUDED_PATHS.contains(request.getServletPath())) {
+        String path = request.getServletPath();
+        boolean needsDomainCheck = EXPORT_PATH.equals(path) || path.equals(casProperties.getCasTicketCallback());
+        if (!needsDomainCheck) {
             filterChain.doFilter(request, response);
             return;
         }

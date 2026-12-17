@@ -149,10 +149,8 @@ public class SecurityConfig {
                 .addFilterBefore(casAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(e -> e.authenticationEntryPoint(casAuthenticationEntryPoint))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/health-check").permitAll()
-                        .requestMatchers("/api/config").permitAll()
-                        .requestMatchers(casProperties.getCasTicketCallback()).permitAll()
-                        .anyRequest().authenticated());
+                        .requestMatchers("/api/export").authenticated()
+                        .anyRequest().permitAll());
 
         return http.build();
     }

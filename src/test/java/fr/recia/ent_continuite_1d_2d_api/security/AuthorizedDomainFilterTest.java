@@ -33,12 +33,14 @@ class AuthorizedDomainFilterTest {
     private AuthorizedDomainFilter filter() {
         CasProperties casProperties = new CasProperties();
         casProperties.setAuthorizedDomains(List.of("college.example.local"));
+        casProperties.setCasTicketCallback("/login/cas");
         return new AuthorizedDomainFilter(casProperties);
     }
 
     @Test
-    void shouldLetAuthorizedDomainThrough() throws Exception {
+    void shouldLetAuthorizedDomainThroughOnExportPath() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setServletPath("/api/export");
         request.addHeader("X-Forwarded-Host", "college.example.local");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
@@ -50,8 +52,9 @@ class AuthorizedDomainFilterTest {
     }
 
     @Test
-    void shouldRedirectAndStopChainForUnauthorizedDomain() throws Exception {
+    void shouldRedirectAndStopChainForUnauthorizedDomainOnExportPath() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setServletPath("/api/export");
         request.setContextPath("/app");
         request.addHeader("X-Forwarded-Host", "attacker.example.local");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -64,9 +67,22 @@ class AuthorizedDomainFilterTest {
     }
 
     @Test
-    void shouldLetExcludedPathsThroughRegardlessOfDomain() throws Exception {
+    void shouldCheckDomainOnCasTicketCallbackToo() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.setServletPath("/health-check");
+        request.setServletPath("/login/cas");
+        request.addHeader("X-Forwarded-Host", "attacker.example.local");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+
+        filter().doFilter(request, response, chain);
+
+        verify(chain, never()).doFilter(request, response);
+    }
+
+    @Test
+    void shouldLetUnrelatedPathsThroughRegardlessOfDomain() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setServletPath("/");
         request.addHeader("X-Forwarded-Host", "attacker.example.local");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);
