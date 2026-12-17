@@ -18,7 +18,10 @@ package fr.recia.ent_continuite_1d_2d_api.config;
 import fr.recia.ent_continuite_1d_2d_api.client.LdapSixthGradeClient;
 import fr.recia.ent_continuite_1d_2d_api.config.bean.CasProperties;
 import fr.recia.ent_continuite_1d_2d_api.exception.AccessRefusedException;
+import fr.recia.ent_continuite_1d_2d_api.security.AuthorizedDomainFilter;
 import fr.recia.ent_continuite_1d_2d_api.security.CasStudentPrincipal;
+import fr.recia.ent_continuite_1d_2d_api.security.CustomCasAuthenticationEntryPoint;
+import fr.recia.ent_continuite_1d_2d_api.security.DomainAwareServiceAuthenticationDetailsSource;
 import lombok.RequiredArgsConstructor;
 import org.apereo.cas.client.validation.Assertion;
 import org.apereo.cas.client.validation.Cas20ServiceTicketValidator;
@@ -114,20 +117,27 @@ public class SecurityConfig {
         filter.setAuthenticationManager(authenticationManager);
         filter.setFilterProcessesUrl(casProperties.getCasTicketCallback());
         filter.setAuthenticationFailureHandler(authenticationFailureHandler);
+        filter.setAuthenticationDetailsSource(new DomainAwareServiceAuthenticationDetailsSource(casProperties));
         return filter;
     }
 
     @Bean
     public CasAuthenticationEntryPoint casAuthenticationEntryPoint(ServiceProperties serviceProperties) {
-        CasAuthenticationEntryPoint entryPoint = new CasAuthenticationEntryPoint();
+        CasAuthenticationEntryPoint entryPoint = new CustomCasAuthenticationEntryPoint(casProperties);
         entryPoint.setLoginUrl(casProperties.getCasServerLoginUrl());
         entryPoint.setServiceProperties(serviceProperties);
         return entryPoint;
     }
 
     @Bean
+    public AuthorizedDomainFilter authorizedDomainFilter() {
+        return new AuthorizedDomainFilter(casProperties);
+    }
+
+    @Bean
     public SecurityFilterChain filterChain(
             HttpSecurity http,
+            AuthorizedDomainFilter authorizedDomainFilter,
             CasAuthenticationFilter casAuthenticationFilter,
             CasAuthenticationEntryPoint casAuthenticationEntryPoint,
             CasAuthenticationProvider casAuthenticationProvider
@@ -135,6 +145,7 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authenticationProvider(casAuthenticationProvider)
+                .addFilterBefore(authorizedDomainFilter, CasAuthenticationFilter.class)
                 .addFilterBefore(casAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(e -> e.authenticationEntryPoint(casAuthenticationEntryPoint))
                 .authorizeHttpRequests(authorize -> authorize

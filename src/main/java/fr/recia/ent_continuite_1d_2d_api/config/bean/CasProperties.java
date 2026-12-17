@@ -20,6 +20,8 @@ import lombok.Data;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
+import java.util.List;
+
 @Data
 @Slf4j
 @ConfigurationProperties(prefix = "app.cas")
@@ -29,6 +31,7 @@ public class CasProperties {
     private String casServerUrl;
     private String casServerLoginUrl;
     private String casTicketCallback;
+    private List<String> authorizedDomains;
 
     @PostConstruct
     void init() {

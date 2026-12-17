@@ -38,6 +38,7 @@ app:
     cas-server-url:
     cas-server-login-url:
     cas-ticket-callback:
+    authorized-domains:
 
   availability:
     # coupe-circuit manuel + fenetre d'activite reelle du telechargement.
