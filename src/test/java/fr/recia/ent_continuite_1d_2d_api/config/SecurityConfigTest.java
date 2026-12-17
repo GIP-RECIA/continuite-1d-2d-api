@@ -32,22 +32,22 @@ class SecurityConfigTest {
     @Test
     void shouldRedirectWithNotEligibleWhenAccessRefused() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.setContextPath("/claire");
+        request.setContextPath("/app");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         handler.onAuthenticationFailure(request, response, new AccessRefusedException("uid"));
 
-        assertThat(response.getRedirectedUrl()).isEqualTo("/claire/?error=not-eligible");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/app/?error=not-eligible");
     }
 
     @Test
     void shouldRedirectWithTechnicalForOtherAuthenticationFailures() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.setContextPath("/claire");
+        request.setContextPath("/app");
         MockHttpServletResponse response = new MockHttpServletResponse();
 
         handler.onAuthenticationFailure(request, response, new BadCredentialsException("INE introuvable"));
 
-        assertThat(response.getRedirectedUrl()).isEqualTo("/claire/?error=technical");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/app/?error=technical");
     }
 }
