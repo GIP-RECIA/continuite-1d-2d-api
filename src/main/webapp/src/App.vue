@@ -69,3 +69,17 @@ onMounted(() => {
     />
   </footer>
 </template>
+
+<style scoped>
+header {
+  min-height: var(--recia-header-height, 68px);
+}
+</style>
+
+<style>
+@media (width >= 768px) {
+  body {
+    margin-left: var(--recia-drawer-width, 72px);
+  }
+}
+</style>
