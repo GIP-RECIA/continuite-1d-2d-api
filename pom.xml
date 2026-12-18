@@ -184,6 +184,22 @@
                     <packagingExcludes>**/application-*.yml,
 						**/application-*.yaml,
 						**/*Test.class,</packagingExcludes>
+                    <warSourceExcludes>src/**,index.html,dist/**</warSourceExcludes>
+                    <webResources>
+                        <resource>
+                            <directory>src/main/webapp/dist</directory>
+                            <excludes>
+                                <exclude>index.html</exclude>
+                            </excludes>
+                            <targetPath>ui</targetPath>
+                        </resource>
+                        <resource>
+                            <directory>src/main/webapp/dist</directory>
+                            <includes>
+                                <include>index.html</include>
+                            </includes>
+                        </resource>
+                    </webResources>
                 </configuration>
             </plugin>
             <plugin>
