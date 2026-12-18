@@ -52,6 +52,20 @@ class AuthorizedDomainFilterTest {
     }
 
     @Test
+    void shouldLetAuthorizedDomainThroughOnIndexHtml() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setServletPath("/index.html");
+        request.addHeader("X-Forwarded-Host", "college.example.local");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+
+        filter().doFilter(request, response, chain);
+
+        verify(chain).doFilter(request, response);
+        assertThat(response.getRedirectedUrl()).isNull();
+    }
+
+    @Test
     void shouldRedirectAndStopChainForUnauthorizedDomainOnExportPath() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setServletPath("/api/export");
@@ -63,7 +77,22 @@ class AuthorizedDomainFilterTest {
         filter().doFilter(request, response, chain);
 
         verify(chain, never()).doFilter(request, response);
-        assertThat(response.getRedirectedUrl()).isEqualTo("/app/?error=technical");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/app/rejected?error=technical");
+    }
+
+    @Test
+    void shouldRedirectAndStopChainForUnauthorizedDomainOnRootPath() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setServletPath("/index.html");
+        request.setContextPath("/app");
+        request.addHeader("X-Forwarded-Host", "attacker.example.local");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+
+        filter().doFilter(request, response, chain);
+
+        verify(chain, never()).doFilter(request, response);
+        assertThat(response.getRedirectedUrl()).isEqualTo("/app/rejected?error=technical");
     }
 
     @Test
@@ -82,7 +111,7 @@ class AuthorizedDomainFilterTest {
     @Test
     void shouldLetUnrelatedPathsThroughRegardlessOfDomain() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest();
-        request.setServletPath("/");
+        request.setServletPath("/rejected");
         request.addHeader("X-Forwarded-Host", "attacker.example.local");
         MockHttpServletResponse response = new MockHttpServletResponse();
         FilterChain chain = mock(FilterChain.class);

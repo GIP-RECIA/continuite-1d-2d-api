@@ -18,10 +18,8 @@ package fr.recia.ent_continuite_1d_2d_api.security;
 import fr.recia.ent_continuite_1d_2d_api.config.bean.CasProperties;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.cas.web.CasAuthenticationEntryPoint;
 
-@Slf4j
 public class CustomCasAuthenticationEntryPoint extends CasAuthenticationEntryPoint {
 
     private final CasProperties casProperties;

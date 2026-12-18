@@ -37,7 +37,7 @@ class SecurityConfigTest {
 
         handler.onAuthenticationFailure(request, response, new AccessRefusedException("uid"));
 
-        assertThat(response.getRedirectedUrl()).isEqualTo("/app/?error=not-eligible");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/app/rejected?error=not-eligible");
     }
 
     @Test
@@ -48,6 +48,6 @@ class SecurityConfigTest {
 
         handler.onAuthenticationFailure(request, response, new BadCredentialsException("INE introuvable"));
 
-        assertThat(response.getRedirectedUrl()).isEqualTo("/app/?error=technical");
+        assertThat(response.getRedirectedUrl()).isEqualTo("/app/rejected?error=technical");
     }
 }

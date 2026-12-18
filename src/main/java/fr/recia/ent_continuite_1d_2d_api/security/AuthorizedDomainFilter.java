@@ -24,11 +24,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Set;
 
 @Slf4j
 public class AuthorizedDomainFilter extends OncePerRequestFilter {
 
-    private static final String EXPORT_PATH = "/api/export";
+    private static final Set<String> CAS_PROTECTED_PATHS = Set.of("/api/export", "/", "/index.html");
 
     private final CasProperties casProperties;
 
@@ -40,7 +41,7 @@ public class AuthorizedDomainFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
         String path = request.getServletPath();
-        boolean needsDomainCheck = EXPORT_PATH.equals(path) || path.equals(casProperties.getCasTicketCallback());
+        boolean needsDomainCheck = CAS_PROTECTED_PATHS.contains(path) || path.equals(casProperties.getCasTicketCallback());
         if (!needsDomainCheck) {
             filterChain.doFilter(request, response);
             return;
@@ -49,7 +50,7 @@ public class AuthorizedDomainFilter extends OncePerRequestFilter {
         String host = CasServiceUrlResolver.resolveHost(request);
         if (!casProperties.getAuthorizedDomains().contains(host)) {
             log.warn("Invalid domain: {}", host);
-            response.sendRedirect(request.getContextPath() + "/?error=technical");
+            response.sendRedirect(request.getContextPath() + "/rejected?error=technical");
             return;
         }
 

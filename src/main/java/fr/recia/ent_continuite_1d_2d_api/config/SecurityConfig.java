@@ -105,7 +105,7 @@ public class SecurityConfig {
     public AuthenticationFailureHandler authenticationFailureHandler() {
         return (request, response, exception) -> {
             String reason = exception instanceof AccessRefusedException ? "not-eligible" : "technical";
-            response.sendRedirect(request.getContextPath() + "/?error=" + reason);
+            response.sendRedirect(request.getContextPath() + "/rejected?error=" + reason);
         };
     }
 
@@ -149,8 +149,14 @@ public class SecurityConfig {
                 .addFilterBefore(casAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(e -> e.authenticationEntryPoint(casAuthenticationEntryPoint))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/export").authenticated()
-                        .anyRequest().permitAll());
+                        .requestMatchers("/health-check").permitAll()
+                        .requestMatchers("/api/config").permitAll()
+                        .requestMatchers("/ui/**").permitAll()
+                        .requestMatchers("/rejected").permitAll()
+                        .requestMatchers("/error").permitAll()
+                        .requestMatchers(casProperties.getCasTicketCallback()).permitAll()
+                        .requestMatchers("/", "/index.html", "/api/export").authenticated()
+                        .anyRequest().denyAll());
 
         return http.build();
     }

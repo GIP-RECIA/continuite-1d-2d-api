@@ -15,32 +15,47 @@
 -->
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useConfiguration } from '@/composables/useConfiguration'
 
-type DownloadState = 'idle' | 'loading' | 'not-found' | 'not-eligible' | 'error'
+type DownloadState = 'checking' | 'idle' | 'loading' | 'not-found' | 'not-eligible' | 'error'
 
 const { t } = useI18n()
-const { configuration } = useConfiguration()
+const { configuration, isInit } = useConfiguration()
 
-const state = ref<DownloadState>('idle')
+function waitForInit(): Promise<void> {
+  if (isInit.value)
+    return Promise.resolve()
+  return new Promise((resolve) => {
+    const timeout = setTimeout(resolve, 5000)
+    watch(isInit, (value) => {
+      if (value) {
+        clearTimeout(timeout)
+        resolve()
+      }
+    })
+  })
+}
+
+const state = ref<DownloadState>('checking')
 
 const knownBeforeClick = ref(false)
-onMounted(() => {
+onMounted(async () => {
   const params = new URLSearchParams(window.location.search)
   const error = params.get('error')
 
   if (error === 'not-eligible' || error === 'technical') {
+    await waitForInit()
     state.value = error === 'not-eligible'
       ? 'not-eligible'
       : 'error'
     knownBeforeClick.value = true
-    params.delete('error')
-    window.history.replaceState({}, '', `${window.location.pathname}${params.toString()
-      ? `?${params}`
-      : ''}`)
+    return
   }
+
+  await waitForInit()
+  state.value = 'idle'
 })
 
 // repli si /api/config n'a pas encore repondu (ou a echoue) - jamais de texte casse a l'affichage
@@ -57,8 +72,15 @@ function extractFileName(contentDisposition: string | null): string {
 async function downloadExport() {
   state.value = 'loading'
 
+  const exportUrl = `${import.meta.env.VITE_API_URI}/api/export`
+
   try {
-    const response = await fetch(`${import.meta.env.VITE_API_URI}/api/export`, { credentials: 'include' })
+    const response = await fetch(exportUrl, { credentials: 'include', redirect: 'manual' })
+
+    if (response.type === 'opaqueredirect') {
+      window.location.href = exportUrl
+      return
+    }
 
     if (response.status === 404) {
       state.value = 'not-found'
@@ -94,9 +116,20 @@ async function downloadExport() {
 </script>
 
 <template>
-  <div class="export-download">
+  <div
+    class="export-download"
+    :aria-busy="state === 'checking' || state === 'loading'"
+  >
     <template v-if="isAvailable">
-      <template v-if="!knownBeforeClick">
+      <p
+        v-if="state === 'checking'"
+        class="sr-only"
+        role="status"
+      >
+        {{ t('app.loading') }}
+      </p>
+
+      <template v-else-if="!knownBeforeClick">
         <p>{{ t('export.intro', { date: deadlineDate }) }}</p>
 
         <button
@@ -148,5 +181,17 @@ async function downloadExport() {
   flex-direction: column;
   align-items: flex-start;
   gap: 16px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 </style>
