@@ -22,6 +22,12 @@ spring:
     caffeine:
       spec: maximumSize=10000,expireAfterWrite=10m
 
+server:
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
 app:
   ldap:
     urls:
