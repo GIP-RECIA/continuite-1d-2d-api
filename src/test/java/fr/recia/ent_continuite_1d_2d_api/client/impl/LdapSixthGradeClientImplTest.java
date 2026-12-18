@@ -20,6 +20,7 @@ import com.unboundid.ldap.listener.InMemoryDirectoryServerConfig;
 import com.unboundid.ldap.listener.InMemoryListenerConfig;
 import com.unboundid.ldap.sdk.Entry;
 import fr.recia.ent_continuite_1d_2d_api.config.bean.LdapProperties;
+import fr.recia.ent_continuite_1d_2d_api.exception.LdapIndisponibleException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.core.support.LdapContextSource;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class LdapSixthGradeClientImplTest {
 
@@ -81,5 +83,22 @@ class LdapSixthGradeClientImplTest {
     @Test
     void resolveIneShouldReturnEmptyForUnknownUid() {
         assertThat(client.resolveIne("uid-inconnu")).isEmpty();
+    }
+
+    @Test
+    void resolveIneShouldWrapLdapFailureInsteadOfLeakingItRaw() throws Exception {
+        LdapContextSource wrongBaseContextSource = new LdapContextSource();
+        wrongBaseContextSource.setUrl("ldap://localhost:" + directoryServer.getListenPort());
+        wrongBaseContextSource.setBase("dc=base-inexistante,dc=fr");
+        wrongBaseContextSource.afterPropertiesSet();
+
+        LdapProperties ldapProperties = new LdapProperties();
+        ldapProperties.setSixthGradeValue("6EME");
+
+        LdapSixthGradeClientImpl clientWithWrongBase =
+                new LdapSixthGradeClientImpl(new LdapTemplate(wrongBaseContextSource), ldapProperties);
+
+        assertThatThrownBy(() -> clientWithWrongBase.resolveIne("uid-6e"))
+                .isInstanceOf(LdapIndisponibleException.class);
     }
 }

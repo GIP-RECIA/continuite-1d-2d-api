@@ -17,9 +17,11 @@ package fr.recia.ent_continuite_1d_2d_api.client.impl;
 
 import fr.recia.ent_continuite_1d_2d_api.client.LdapSixthGradeClient;
 import fr.recia.ent_continuite_1d_2d_api.config.bean.LdapProperties;
+import fr.recia.ent_continuite_1d_2d_api.exception.LdapIndisponibleException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.context.annotation.Profile;
+import org.springframework.ldap.NamingException;
 import org.springframework.ldap.core.AttributesMapper;
 import org.springframework.ldap.core.LdapTemplate;
 import org.springframework.ldap.query.LdapQueryBuilder;
@@ -50,10 +52,15 @@ public class LdapSixthGradeClientImpl implements LdapSixthGradeClient {
                 .and("uid").is(uid)
                 .and(FILIERE_ATTRIBUTE).is(ldapProperties.getSixthGradeValue());
 
-        List<String> results = ldapTemplate.search(query, (AttributesMapper<String>) attrs -> {
-            Attribute ine = attrs.get(INE_ATTRIBUTE);
-            return ine != null ? (String) ine.get() : null;
-        });
+        List<String> results;
+        try {
+            results = ldapTemplate.search(query, (AttributesMapper<String>) attrs -> {
+                Attribute ine = attrs.get(INE_ATTRIBUTE);
+                return ine != null ? (String) ine.get() : null;
+            });
+        } catch (NamingException e) {
+            throw new LdapIndisponibleException(uid, e);
+        }
 
         return results.isEmpty() ? Optional.empty() : Optional.ofNullable(results.get(0));
     }
