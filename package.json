@@ -42,7 +42,7 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.5",
     "vite-plugin-vue-devtools": "^8.2.1",
-    "vue-tsc": "^3.3.14",
+    "vue-tsc": "^3.4.5",
     "xml2js": "^0.6.2"
   },
   "lint-staged": {
